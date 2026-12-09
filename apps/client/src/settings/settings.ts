@@ -78,7 +78,7 @@ function defaultStorage(): StorageLike | null {
 }
 
 export function createSettingsStore(storage: StorageLike | null = defaultStorage()): SettingsStore {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = storage?.getItem(SETTINGS_STORAGE_KEY) ?? null;
   } catch {
