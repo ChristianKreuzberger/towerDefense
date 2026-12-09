@@ -6,6 +6,7 @@ import { startPlayback, stopPlayback } from "./playback";
 import { towerColorClass } from "./player-util";
 import { store } from "./state";
 import { formatWavePreview } from "./wave-preview";
+import { setWavePreviewExpanded } from "./wave-preview-panel";
 
 // Phase banner, wave/turn banners and the wave preview line.
 
@@ -99,6 +100,8 @@ export function renderPhase(snapshot: MatchSnapshot | null): void {
     el.phaseLabel.textContent = "NO MATCH";
     el.phaseSub.textContent = "Start a local match to play.";
     el.wavePreview.textContent = "";
+    el.wavePreviewToggle.hidden = true;
+    setWavePreviewExpanded(false);
     el.shortcutBar.style.display = "flex";
     el.playbackControls.classList.add("hidden");
     stopPlayback();
@@ -125,8 +128,10 @@ export function renderPhase(snapshot: MatchSnapshot | null): void {
   const preview = snapshot.phase === "placement" ? formatWavePreview(snapshot.wave) : "";
   if (el.wavePreview.textContent !== preview) {
     el.wavePreview.textContent = preview;
-    // The row is one line with an ellipsis (fixed height, so the board never moves); the tooltip has the full text.
     el.wavePreview.title = preview;
+    // A new text starts collapsed, and with nothing to show (combat) there is nothing to expand.
+    el.wavePreviewToggle.hidden = preview === "";
+    setWavePreviewExpanded(false);
   }
   el.shortcutBar.style.display = snapshot.phase === "ended" ? "none" : "flex";
 

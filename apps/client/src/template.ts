@@ -58,7 +58,10 @@ export const APP_TEMPLATE = `
         </div>
       </header>
 
-      <div class="wave-preview" id="wavePreview" aria-live="polite"></div>
+      <div class="wave-preview-row" id="wavePreviewRow">
+        <div class="wave-preview" id="wavePreview" aria-live="polite"></div>
+        <button id="wavePreviewToggle" data-sfx="none" class="wave-preview-toggle" aria-label="Show full next wave preview" aria-expanded="false" aria-controls="wavePreview" hidden>&#9662;</button>
+      </div>
 
       <div id="guideOverlay" class="guide-overlay guide-idle" aria-live="polite">
         <div id="guideCard" class="guide-card hint">

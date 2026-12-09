@@ -32,6 +32,8 @@ export const el = {
   menuRefreshBtn: must<HTMLButtonElement>("menuRefreshBtn"),
   menuResumeBtn: must<HTMLButtonElement>("menuResumeBtn"),
   wavePreview: must<HTMLElement>("wavePreview"),
+  wavePreviewRow: must<HTMLElement>("wavePreviewRow"),
+  wavePreviewToggle: must<HTMLButtonElement>("wavePreviewToggle"),
   playerId: must<HTMLSelectElement>("playerId"),
   x: must<HTMLInputElement>("x"),
   y: must<HTMLInputElement>("y"),

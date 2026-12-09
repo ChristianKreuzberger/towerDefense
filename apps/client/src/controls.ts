@@ -14,6 +14,7 @@ import { renderMenuPlayerInputs, showGameScreen, showMenuScreen } from "./menu";
 import { renderToolbar } from "./toolbar";
 import { TOWER_TYPE_OPTIONS } from "./tower-type-info";
 import { installMobileMenu } from "./mobile-menu";
+import { installWavePreviewPanel } from "./wave-preview-panel";
 import { configurePlayback, setPlaybackSpeed, setPlaying } from "./playback";
 import { playerTowerId, selectedPlayerId } from "./player-util";
 import { setChipSelectHandler } from "./scoreboard";
@@ -40,6 +41,7 @@ export function installControls(): void {
   installZoomControls();
   installTowerMenu();
   installMobileMenu();
+  installWavePreviewPanel();
 
   el.demoBtn.addEventListener("click", () => {
     if (demo.running()) {

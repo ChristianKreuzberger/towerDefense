@@ -275,6 +275,30 @@ test("the prep banner previews the next wave and combat shows creatures still to
   await expect(page.locator("#wavePreview")).toHaveText(/^Next wave 2: .*Tank/);
 });
 
+test.describe("next-wave preview on a laptop screen", () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("the whole preview is readable without hovering, also for a long boss wave", async ({ page }) => {
+    await startMatch(page, "/");
+    const preview = page.locator("#wavePreview");
+    await expect(preview).toHaveText(/^Next wave 1: .*1x Tank \(weak: physical, resists: explosive\)$/);
+    const clipped = (): Promise<{ width: number; height: number }> =>
+      preview.evaluate((node) => ({ width: node.scrollWidth - node.clientWidth, height: node.scrollHeight - node.clientHeight }));
+    expect(await clipped()).toEqual({ width: 0, height: 0 });
+
+    // A late boss wave is the longest text the rule produces; playing that far would take minutes, so the text is set directly.
+    const board = await page.locator("#board canvas").boundingBox();
+    await preview.evaluate((node) => {
+      node.textContent =
+        "Next wave 50: 16x Runner (weak: physical, resists: magic), 16x Swarm (weak: explosive, resists: physical), 15x Armored (weak: magic, resists: physical), 16x Tank (weak: physical, resists: explosive), 15x Splitter (weak: explosive, resists: magic), 1x Juggernaut (boss) (weak: magic, resists: explosive)";
+    });
+    expect(await clipped()).toEqual({ width: 0, height: 0 });
+    expect(await page.locator("#board canvas").boundingBox()).toEqual(board);
+    // Nothing to expand at this width.
+    await expect(page.locator("#wavePreviewToggle")).toBeHidden();
+  });
+});
+
 test("the move button explains itself while locked and, once unlocked, sends a move on the next tile click", async ({ page }) => {
   await startMatch(page, "/");
   await clickCellNearSpawn(page, 0);
