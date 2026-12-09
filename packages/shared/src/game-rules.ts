@@ -1,4 +1,4 @@
-import type { TowerUpgrades, UpgradeTrack } from "./tower-types.js";
+import { DEFAULT_TOWER_TYPE, TOWER_TYPE_STATS, type TowerType, type TowerUpgrades, type UpgradeTrack } from "./tower-types.js";
 
 export const MIN_PLAYERS = 1;
 export const MAX_PLAYERS = 8;
@@ -40,13 +40,9 @@ export const CATCH_UP_GAP_FRACTION = 0.1;
 export const CATCH_UP_MAX_BONUS = 30;
 // Most points one player can earn from swarm kills in a single wave.
 export const SWARM_KILL_INCOME_CAP_PER_WAVE = 80;
-// Cells (Euclidean) around the monster cave where towers are forbidden. Slightly smaller than the base
+// Cells (Euclidean) around the monster cave where towers are forbidden and creatures cannot be targeted or damaged. Slightly smaller than the base
 // tower range (6), so towers just outside barely reach the cave exit, and nobody can point-blank the spawn.
 export const SPAWN_PROTECTION_RADIUS = 5;
-// Creatures cannot be targeted or damaged for this long after spawning, so nobody camps the cave exit.
-export const CREATURE_SPAWN_PROTECTION_SECONDS = 1;
-// The client runs 5 simulation ticks per second at 1x speed, and the simulation counts ticks, not seconds.
-export const SPAWN_PROTECTION_TICKS = CREATURE_SPAWN_PROTECTION_SECONDS * 5;
 export const BASE_TOWER_RANGE = 6;
 export const TOWER_RANGE_PER_LEVEL = 1.5;
 // Highest level of each upgrade track (spec/06). A default chosen with the economy spec.
@@ -94,8 +90,6 @@ export const GAME_RULES = {
   catchUpMaxBonus: CATCH_UP_MAX_BONUS,
   swarmKillIncomeCapPerWave: SWARM_KILL_INCOME_CAP_PER_WAVE,
   spawnProtectionRadius: SPAWN_PROTECTION_RADIUS,
-  creatureSpawnProtectionSeconds: CREATURE_SPAWN_PROTECTION_SECONDS,
-  spawnProtectionTicks: SPAWN_PROTECTION_TICKS,
   baseTowerRange: BASE_TOWER_RANGE,
   towerRangePerLevel: TOWER_RANGE_PER_LEVEL,
   maxTowerLevel: MAX_TOWER_LEVEL,
@@ -132,20 +126,20 @@ export function getCatchUpBonus(gap: number): number {
 }
 
 // Range is measured in grid cells (Euclidean) and grows with each range level.
-export function getTowerRange(rangeLevel: number): number {
-  return BASE_TOWER_RANGE + (Math.max(1, rangeLevel) - 1) * TOWER_RANGE_PER_LEVEL;
+export function getTowerRange(rangeLevel: number, towerType: TowerType = DEFAULT_TOWER_TYPE): number {
+  return TOWER_TYPE_STATS[towerType].baseRange + (Math.max(1, rangeLevel) - 1) * TOWER_RANGE_PER_LEVEL;
 }
 
 // Simulation ticks per second of game time at 1x playback; towers fire once per tick.
 export const TICKS_PER_SECOND = 5;
 
-export function getTowerDamage(damageLevel: number): number {
-  return Math.max(1, damageLevel);
+export function getTowerDamage(damageLevel: number, towerType: TowerType = DEFAULT_TOWER_TYPE): number {
+  return Math.max(1, Math.round(Math.max(1, damageLevel) * TOWER_TYPE_STATS[towerType].damageScale));
 }
 
 // 0..1 chance that a shot hits; 100% at the max accuracy level.
-export function getTowerAccuracy(accuracyLevel: number): number {
-  const accuracy = BASE_TOWER_ACCURACY + (Math.max(1, accuracyLevel) - 1) * TOWER_ACCURACY_PER_LEVEL;
+export function getTowerAccuracy(accuracyLevel: number, towerType: TowerType = DEFAULT_TOWER_TYPE): number {
+  const accuracy = TOWER_TYPE_STATS[towerType].baseAccuracy + (Math.max(1, accuracyLevel) - 1) * TOWER_ACCURACY_PER_LEVEL;
   return Math.min(1, Math.round(accuracy * 1000) / 1000);
 }
 
@@ -166,15 +160,15 @@ export function getTowerOverallLevel(upgrades: TowerUpgrades): number {
   return 1 + (upgrades.range - 1) + (upgrades.damage - 1) + (upgrades.accuracy - 1);
 }
 
-export function getTowerStats(upgrades: TowerUpgrades): TowerStats {
-  const damagePerShot = getTowerDamage(upgrades.damage);
+export function getTowerStats(upgrades: TowerUpgrades, towerType: TowerType = DEFAULT_TOWER_TYPE): TowerStats {
+  const damagePerShot = getTowerDamage(upgrades.damage, towerType);
   return {
     level: getTowerOverallLevel(upgrades),
     upgrades,
-    range: getTowerRange(upgrades.range),
+    range: getTowerRange(upgrades.range, towerType),
     damagePerShot,
-    damagePerSecond: damagePerShot * TICKS_PER_SECOND,
-    accuracy: getTowerAccuracy(upgrades.accuracy)
+    damagePerSecond: (damagePerShot / TOWER_TYPE_STATS[towerType].fireEveryTicks) * TICKS_PER_SECOND,
+    accuracy: getTowerAccuracy(upgrades.accuracy, towerType)
   };
 }
 

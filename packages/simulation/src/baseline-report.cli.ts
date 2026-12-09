@@ -3,8 +3,10 @@ import { resolve } from "node:path";
 
 import {
   getTowerUpgradeCost,
+  isInSpawnProtection,
   type SimulationCommand,
   type TowerTargetMode,
+  type TowerType,
   type UpgradeTrack
 } from "@tower-defense/shared";
 
@@ -21,6 +23,8 @@ interface BaselineScenario {
     maxAdvanceSteps: number;
   };
   waveStartActions?: Record<number, WaveStartAction[]>;
+  // Missing players get the default tower type (arrow), so the original scenarios stay unchanged.
+  towerTypes?: Record<string, TowerType>;
 }
 
 type WaveStartAction =
@@ -92,6 +96,46 @@ const BASELINE_SCENARIOS: BaselineScenario[] = [
         { type: "upgrade-tower", playerId: "p1", track: "damage" }
       ]
     }
+  },
+  {
+    id: "solo_seed-777_wave5_boss",
+    description: "Single player through wave 5, the first splitter wave (4) and the first juggernaut boss (5)",
+    seed: 777,
+    players: [{ id: "p1", name: "Alpha" }],
+    waveLoop: {
+      completedWaves: 5,
+      maxAdvanceSteps: 900
+    },
+    waveStartActions: {
+      2: [{ type: "upgrade-tower", playerId: "p1", track: "damage" }],
+      3: [{ type: "upgrade-tower", playerId: "p1", track: "accuracy" }],
+      4: [{ type: "upgrade-tower", playerId: "p1", track: "damage" }],
+      5: [{ type: "upgrade-tower", playerId: "p1", track: "range" }]
+    }
+  },
+  {
+    id: "duo_seed-42_wave4_cannon-frost",
+    description: "Two players, cannon and frost towers through wave 4 (first splitter wave)",
+    seed: 42,
+    players: [
+      { id: "p1", name: "Alpha" },
+      { id: "p2", name: "Beta" }
+    ],
+    towerTypes: { p1: "frost", p2: "cannon" },
+    waveLoop: {
+      completedWaves: 4,
+      maxAdvanceSteps: 600
+    },
+    waveStartActions: {
+      2: [
+        { type: "upgrade-tower", playerId: "p2", track: "range" },
+        { type: "upgrade-tower", playerId: "p1", track: "accuracy" }
+      ],
+      3: [
+        { type: "upgrade-tower", playerId: "p2", track: "damage" },
+        { type: "upgrade-tower", playerId: "p1", track: "damage" }
+      ]
+    }
   }
 ];
 
@@ -158,9 +202,10 @@ function applyCommandOrThrow(
 }
 
 // Towers only go on tower spots, which sit a little off the road. Baseline towers take the spots whose nearest road
-// cell is earliest along the creatures' walk, so they cover the start of the lane. Changing the order shifts the
-// balance baseline.
-const SPAWN_ANCHOR_X = 0;
+// cell is earliest along the creatures' walk, starting a few cells after the protected cave area (where creatures
+// cannot be shot). Towers right at the edge of that area get overrun in wave 2 and eliminate players, so the baseline
+// towers start further along. Changing the order shifts the balance baseline.
+const LANE_CELLS_BEFORE_COVERAGE = 8;
 
 // The lane runs from the cave to the east edge and only detours around a tower standing on it, so a probe match
 // with a tower far from the lane reveals the lane the real match will use.
@@ -201,7 +246,8 @@ function placeTowersDeterministically(
     .sort((a, b) => a.localeCompare(b));
 
   const lane = probeLane(scenario.seed);
-  const walked = lane.filter((cell) => cell.x >= SPAWN_ANCHOR_X);
+  const spawn = simulation.getSnapshot().map;
+  const walked = lane.filter((cell) => !isInSpawnProtection(spawn, cell.x, cell.y)).slice(LANE_CELLS_BEFORE_COVERAGE);
   const nearestIndex = (spot: { x: number; y: number }): { index: number; distance: number } => {
     let best = { index: Number.POSITIVE_INFINITY, distance: Number.POSITIVE_INFINITY };
     walked.forEach((cell, index) => {
@@ -223,7 +269,8 @@ function placeTowersDeterministically(
         type: "place-tower",
         playerId,
         x: cell.x,
-        y: cell.y
+        y: cell.y,
+        ...(scenario.towerTypes?.[playerId] ? { towerType: scenario.towerTypes[playerId] } : {})
       });
       if (result.accepted) {
         placed = true;
