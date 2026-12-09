@@ -29,6 +29,8 @@ label .hint {
 
 .settings-modal {
   width: min(400px, 92vw);
+  max-height: 92dvh;
+  overflow-y: auto;
   padding: 20px;
   border: 1px solid var(--line);
   border-top: 4px solid var(--gold);
@@ -77,18 +79,78 @@ label .hint {
   visibility: hidden;
 }
 
-/* One fixed-height line (an empty line keeps its height), so a long or changing wave list never moves the board. */
-.wave-preview {
+/* A fixed-height row (an empty row keeps its height), so a long or changing wave list never moves the board. */
+.wave-preview-row {
+  position: relative;
   flex: none;
+  display: flex;
+  gap: 6px;
   height: 24px;
-  line-height: 24px;
+}
+
+.wave-preview {
+  flex: 1 1 auto;
+  min-width: 0;
   padding: 0 12px;
   font-size: 13px;
   font-weight: 600;
   color: var(--gold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+
+.wave-preview-toggle {
+  /* Above the open panel, which is laid over the row. */
+  position: relative;
+  z-index: 21;
+  flex: none;
+  /* Stays at the right edge when the open panel leaves the row's flow. */
+  margin-left: auto;
+  width: 36px;
+  padding: 0;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* Too narrow to wrap without eating the board: one clipped line, and the toggle opens the full text as an overlay. */
+@media (max-width: 1279px) {
+  .wave-preview {
+    line-height: 24px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .wave-preview-row.expanded .wave-preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    /* Right padding keeps the text clear of the toggle. */
+    padding: 6px 48px 8px 12px;
+    line-height: 1.5;
+    white-space: normal;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Wide enough to wrap: three reserved lines hold the longest preview (six archetypes with the boss). */
+@media (min-width: 1280px) {
+  .wave-preview-row {
+    height: 51px;
+  }
+
+  .wave-preview {
+    line-height: 17px;
+    overflow: hidden;
+  }
+
+  .wave-preview-toggle {
+    display: none;
+  }
 }
 
 .tour-modal {

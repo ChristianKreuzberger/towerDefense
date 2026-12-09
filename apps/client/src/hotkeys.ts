@@ -5,6 +5,7 @@ import { el, must } from "./dom";
 import { closeOverlay, isEndOverlayOpen } from "./end-overlay";
 import { hideGuideOverlay } from "./guide";
 import { isMoreOpen, setMoreOpen } from "./mobile-menu";
+import { isWavePreviewExpanded, setWavePreviewExpanded } from "./wave-preview-panel";
 import { playerNumber } from "./player-util";
 import { settingsDialog, settingsStore, tour } from "./services";
 import { store } from "./state";
@@ -138,6 +139,11 @@ export function installHotkeys(): () => void {
 
     if (event.key === "Escape" && isMoreOpen()) {
       setMoreOpen(false);
+      return;
+    }
+
+    if (event.key === "Escape" && isWavePreviewExpanded()) {
+      setWavePreviewExpanded(false);
       return;
     }
 
