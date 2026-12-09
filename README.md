@@ -51,7 +51,7 @@ Browser smoke coverage now verifies the local menu-to-wave playable flow.
 ## Local Development
 
 Prerequisites:
-- Node.js 20+
+- Node.js 22 (see `.nvmrc`)
 - npm 10+
 
 Install dependencies:
