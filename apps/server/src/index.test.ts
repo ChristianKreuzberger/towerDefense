@@ -3,7 +3,9 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createServer as createNetServer } from "node:net";
 import test from "node:test";
 
-let TEST_PORT = 4190;
+// Not 4190: fetch refuses it as a "bad port", so the readiness poll could never succeed there.
+const FIRST_TEST_PORT = 4191;
+let TEST_PORT = FIRST_TEST_PORT;
 let SERVER_URL = `http://127.0.0.1:${TEST_PORT}`;
 
 // Towers only go on the map's tower spots; spots inside the cave's protected area (x <= 5 on the cave row) are refused.
@@ -11,7 +13,7 @@ function findTowerPad(spots: Array<{ x: number; y: number }>): { x: number; y: n
   return spots.find((spot) => spot.x > 8);
 }
 
-async function findOpenPort(startPort = 4190, endPort = 4299): Promise<number> {
+async function findOpenPort(startPort = FIRST_TEST_PORT, endPort = 4299): Promise<number> {
   for (let port = startPort; port <= endPort; port += 1) {
     const probe = await new Promise<boolean>((resolve) => {
       const server = createNetServer();
