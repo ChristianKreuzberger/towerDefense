@@ -50,11 +50,18 @@
     padding: 5px 7px;
   }
 
-  .stage .wave-preview {
+  .stage .wave-preview-row {
     height: 20px;
+  }
+
+  .stage .wave-preview {
     line-height: 20px;
     padding: 0 8px;
     font-size: 12px;
+  }
+
+  .stage .wave-preview-row.expanded .wave-preview {
+    padding: 6px 48px 8px 8px;
   }
 
   .guide-overlay {

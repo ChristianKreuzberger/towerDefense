@@ -34,10 +34,11 @@ async function boardBox(page: Page): Promise<{ x: number; y: number; width: numb
 
 for (const size of [
   { name: "phone", viewport: { width: 390, height: 844 } },
+  { name: "small phone", viewport: { width: 360, height: 640 }, touch: true },
   { name: "desktop", viewport: { width: 1280, height: 720 } }
 ]) {
   test.describe(`${size.name} shell`, () => {
-    test.use({ viewport: size.viewport, hasTouch: size.name === "phone" });
+    test.use({ viewport: size.viewport, hasTouch: size.name !== "desktop" });
 
     test("the page never scrolls and the board does not move when text appears", async ({ page }) => {
       await startMatch(page, "/");
@@ -47,7 +48,7 @@ for (const size of [
 
       // Placement rewrites the guide, the next-wave line, the meta line and shows toasts and the turn banner.
       await clickTowerSpot(page);
-      if (size.name === "phone") {
+      if (size.name !== "desktop") {
         // Compact layout: the first tap only selects the spot, the second confirms.
         await clickTowerSpot(page);
       }
@@ -65,6 +66,55 @@ for (const size of [
       await page.goto("/");
       await expect(page.locator("#menuScreen")).toBeVisible();
       expect(await pageOverflow(page)).toEqual({ vertical: 0, horizontal: 0 });
+    });
+  });
+}
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 360, height: 640 }
+]) {
+  test.describe(`next-wave preview at ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, hasTouch: true });
+
+    test("the full preview opens over the board from a toggle and never moves the board", async ({ page }) => {
+      await startMatch(page, "/");
+      const preview = page.locator("#wavePreview");
+      const toggle = page.getByRole("button", { name: "Show full next wave preview" });
+      await expect(preview).toHaveText(/^Next wave 1: /);
+      const before = await boardBox(page);
+      const clipped = (): Promise<boolean> => preview.evaluate((node) => node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight);
+
+      // Collapsed: one line that does not fit a phone.
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(await clipped()).toBe(true);
+
+      await toggle.tap();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      expect(await clipped()).toBe(false);
+      const panel = (await preview.boundingBox())!;
+      expect(panel.x).toBeGreaterThanOrEqual(0);
+      expect(panel.x + panel.width).toBeLessThanOrEqual(viewport.width);
+      expect(panel.y + panel.height).toBeLessThanOrEqual(viewport.height);
+      expect(await boardBox(page)).toEqual(before);
+      expect(await pageOverflow(page)).toEqual({ vertical: 0, horizontal: 0 });
+
+      // Keyboard: the toggle is a real button, and Esc also closes.
+      await toggle.focus();
+      await page.keyboard.press("Enter");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(await clipped()).toBe(true);
+      await page.keyboard.press("Enter");
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await page.keyboard.press("Escape");
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+
+      // Tapping the line opens it too, and a tap elsewhere puts it away.
+      await preview.tap();
+      await expect(toggle).toHaveAttribute("aria-expanded", "true");
+      await page.locator("#battlefieldMeta").tap();
+      await expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(await boardBox(page)).toEqual(before);
     });
   });
 }

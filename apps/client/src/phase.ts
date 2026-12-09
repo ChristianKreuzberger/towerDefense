@@ -1,3 +1,4 @@
+import { getWaveComposition } from "@tower-defense/shared";
 import type { MatchEvent, MatchSnapshot } from "@tower-defense/shared";
 import { BANNER_LIFETIME_MS, TURN_BANNER_LIFETIME_MS } from "./constants";
 import { el } from "./dom";
@@ -5,6 +6,7 @@ import { startPlayback, stopPlayback } from "./playback";
 import { towerColorClass } from "./player-util";
 import { store } from "./state";
 import { formatWavePreview } from "./wave-preview";
+import { setWavePreviewExpanded } from "./wave-preview-panel";
 
 // Phase banner, wave/turn banners and the wave preview line.
 
@@ -35,6 +37,16 @@ export function showTurnBanner(player: { id: string; name: string }): void {
     clearTimeout(store.turnBannerTimer);
   }
   store.turnBannerTimer = setTimeout(() => el.turnBanner.classList.remove("show"), TURN_BANNER_LIFETIME_MS);
+}
+
+// Wave start pulse; a boss wave gets its own warning. Skipped when the visual effects setting is off.
+export function announceWaveStart(events: MatchEvent[], extras: boolean): void {
+  const start = events.find((event) => event.type === "wave-start");
+  if (!start || !extras) {
+    return;
+  }
+  const boss = getWaveComposition(start.wave).some((entry) => entry.archetype === "juggernaut");
+  showWaveBanner(boss ? `Wave ${start.wave}: boss incoming` : `Wave ${start.wave}`, boss ? "A juggernaut leads the wave" : "Defend your tower");
 }
 
 export function announceWaveEnd(events: MatchEvent[]): void {
@@ -88,6 +100,8 @@ export function renderPhase(snapshot: MatchSnapshot | null): void {
     el.phaseLabel.textContent = "NO MATCH";
     el.phaseSub.textContent = "Start a local match to play.";
     el.wavePreview.textContent = "";
+    el.wavePreviewToggle.hidden = true;
+    setWavePreviewExpanded(false);
     el.shortcutBar.style.display = "flex";
     el.playbackControls.classList.add("hidden");
     stopPlayback();
@@ -114,8 +128,10 @@ export function renderPhase(snapshot: MatchSnapshot | null): void {
   const preview = snapshot.phase === "placement" ? formatWavePreview(snapshot.wave) : "";
   if (el.wavePreview.textContent !== preview) {
     el.wavePreview.textContent = preview;
-    // The row is one line with an ellipsis (fixed height, so the board never moves); the tooltip has the full text.
     el.wavePreview.title = preview;
+    // A new text starts collapsed, and with nothing to show (combat) there is nothing to expand.
+    el.wavePreviewToggle.hidden = preview === "";
+    setWavePreviewExpanded(false);
   }
   el.shortcutBar.style.display = snapshot.phase === "ended" ? "none" : "flex";
 
