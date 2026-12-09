@@ -79,7 +79,7 @@ function defaultStorage(): StorageLike | null {
 }
 
 export function createTourStore(storage: StorageLike | null = defaultStorage()): TourStore {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = storage?.getItem(TOUR_STORAGE_KEY) ?? null;
   } catch {

@@ -378,7 +378,7 @@ function findCellCoveringSpawnAreaExit(seed: number): { cell: { x: number; y: nu
 
 test("a creature inside the protected cave area is untargetable and undamaged until it walks out", () => {
   let scenario: ReturnType<typeof findCellCoveringSpawnAreaExit> = null;
-  let seed = 0;
+  let seed: number;
   for (seed = 1; seed <= 100 && !scenario; seed += 1) {
     scenario = findCellCoveringSpawnAreaExit(seed);
   }
