@@ -14,6 +14,7 @@
     "build": "tsc -b",
     "typecheck": "tsc -b --pretty false",
     "test": "node --test dist/*.test.js",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include=\"dist/*.js\" --test-coverage-exclude=\"dist/*.test.js\" --test-coverage-exclude=\"dist/test-helpers.js\" --test-coverage-exclude=\"dist/*.cli.js\" --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=95 dist/*.test.js",
     "test:perf": "npm run build && node --test dist/match-simulation.perf.test.js",
     "report:balance": "node dist/balance-report.cli.js",
     "report:balance:help": "node dist/balance-report.cli.js --help",

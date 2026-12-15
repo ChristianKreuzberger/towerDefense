@@ -39,6 +39,14 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Matches deploy.yml / pr-preview.yml so broken static builds fail on PRs.
+      - name: Static in-browser client build
+        working-directory: apps/client
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_IN_BROWSER_SERVER: "true"
+        run: npx vite build
+
   unit:
     runs-on: ubuntu-latest
     steps:
@@ -59,6 +67,9 @@ jobs:
 
       - name: Unit tests
         run: npm test
+
+      - name: Simulation coverage
+        run: npm run test:coverage
 
       - name: Performance check
         run: npm run test:perf
