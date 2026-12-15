@@ -10,6 +10,7 @@ import { applyWireSnapshot } from "./apply";
 import { cueForCommandResult } from "./audio/index";
 import { rebuildBattlefield, setMoveMode } from "./board";
 import { MAX_PLAYBACK_ERRORS } from "./constants";
+import { diagnostics } from "./diagnostics";
 import { el } from "./dom";
 import { closeOverlay } from "./end-overlay";
 import { addFeedback, setMenuMessage, setStatus } from "./feedback";
@@ -42,9 +43,10 @@ export async function advanceTicks(ticks: number): Promise<void> {
     }
   } catch (error) {
     store.playbackErrors += 1;
+    const message = error instanceof Error ? error.message : "request failed";
+    diagnostics.recordError("playback-error", message, { errors: store.playbackErrors });
     if (store.playbackErrors >= MAX_PLAYBACK_ERRORS) {
       setPlaying(false);
-      const message = error instanceof Error ? error.message : "request failed";
       setStatus(`Playback paused after repeated failures: ${message}`);
       addFeedback("error", "Playback paused after repeated failures", undefined, message);
     }
@@ -71,6 +73,7 @@ export async function fetchSnapshot(options?: FetchSnapshotOptions): Promise<Mat
     const message = error instanceof Error ? error.message : "Failed to fetch snapshot";
     if (!options?.silentStatus) {
       setStatus(message);
+      diagnostics.recordError("snapshot-error", message);
     }
     return null;
   }
@@ -131,12 +134,14 @@ export async function startMatchFromMenu(): Promise<void> {
       return;
     }
 
+    diagnostics.recordMatchStart(payload.seed, players);
     setStatus(`match-started: players=${players.length} seed=${payload.seed}`);
     addFeedback("info", `Match started with ${players.length} players`);
     closeOverlay();
     startFreshMatch(data.snapshot);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to start match";
+    diagnostics.recordError("start-error", message);
     setMenuMessage(message);
     setStatus(`error: ${message}`);
     addFeedback("error", "Start match failed", undefined, message);
@@ -165,6 +170,7 @@ export async function rematchWithSamePlayers(): Promise<void> {
       return;
     }
 
+    diagnostics.recordMatchStart(payload.seed, players);
     setStatus(`rematch-started: seed=${payload.seed}`);
     addFeedback("info", `Rematch started with seed ${payload.seed}`);
     // Only now is the ended match replaced; a failed request leaves its modal reachable.
@@ -172,6 +178,7 @@ export async function rematchWithSamePlayers(): Promise<void> {
     startFreshMatch(data.snapshot);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to start rematch";
+    diagnostics.recordError("rematch-error", message);
     setStatus(`error: ${message}`);
     addFeedback("error", "Rematch failed", undefined, message);
   } finally {
@@ -194,6 +201,7 @@ export async function sendCommand(command: SimulationCommand): Promise<void> {
       soundEngine.play(cue);
     }
     if (!result?.accepted) {
+      diagnostics.recordCommandRejected(command.type, result?.reason ?? "unknown");
       setStatus(`rejected: ${result?.reason ?? "unknown"}`);
       addFeedback("rejected", "Command rejected", command.type, result?.reason);
     } else {
@@ -215,6 +223,7 @@ export async function sendCommand(command: SimulationCommand): Promise<void> {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to send command";
+    diagnostics.recordError("command-error", message, { commandType: command.type });
     setStatus(`error: ${message}`);
     addFeedback("error", "Command failed", command.type, message);
   }
@@ -239,6 +248,7 @@ export async function advanceMany(): Promise<void> {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to advance many";
+    diagnostics.recordError("advance-many-error", message);
     setStatus(`error: ${message}`);
     addFeedback("error", "Advance-many failed", "advance-wave", message);
   } finally {

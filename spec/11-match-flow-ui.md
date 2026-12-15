@@ -140,7 +140,7 @@ Sound effects are procedural Web Audio only: no audio files are downloaded or bu
 
 Settings dialog
 - A "Settings" button sits in the main-menu actions (`#menuSettingsBtn`) and in the match session row (`#settingsBtn`)
-- The dialog is a modal (`role="dialog"`, `aria-modal="true"`, labelled by its title) with an effects volume slider (0-100, default 70, with a visible value label), a music volume slider (0-100, default 40) and a music on/off toggle (default off), a "Mute sound" toggle (`aria-pressed`, silences effects and music), a "Visual effects" toggle (default on) and a Close button
+- The dialog is a modal (`role="dialog"`, `aria-modal="true"`, labelled by its title) with an effects volume slider (0-100, default 70, with a visible value label), a music volume slider (0-100, default 40) and a music on/off toggle (default off), a "Mute sound" toggle (`aria-pressed`, silences effects and music), a "Visual effects" toggle (default on), an "Export diagnostics" button (downloads a local JSON report `tower-defense-diagnostics-<timestamp>.json`), and a Close button
 - Esc, Close or a click on the backdrop dismisses it; focus returns to the button that opened it
 - While the dialog is open the rest of the page is `inert` (no Tab or pointer access behind it) and game hotkeys are ignored (Esc closes the dialog only)
 - Moving the slider plays a short preview blip (not when muted); the blip is throttled
@@ -225,9 +225,10 @@ Event to sound table
 
 ## Diagnostics and debug
 
+- Client diagnostics: a bounded in-memory ring buffer captures match seed, player setup summary, lifecycle transitions, rejected commands, uncaught errors, optional `?perf=1` stats, and app version in both Node-server and in-browser modes. Players can download a clean JSON report locally from Settings ("Export diagnostics") with no network transmission
 - Query `?perf=1` shows an overlay and exposes `window.__perf` (snapshot apply time, fps, snapshot size)
 - Query `?debug=1` reveals developer controls: snapshot JSON, tile X/Y inputs, manual tick and advance-many buttons, and a "Demo combat" button that feeds synthetic creatures and events to the board (client only, no simulation involved) to exercise creature and effect visuals
-- None of these appear in the default view
+- None of the query-flag overlays or developer controls appear in the default view
 
 ## Between-round UX requirements
 

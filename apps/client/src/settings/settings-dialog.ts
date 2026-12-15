@@ -8,8 +8,13 @@ export interface SettingsDialog {
   isOpen(): boolean;
 }
 
-export function mountSettingsDialog(options: { root: HTMLElement; settings: SettingsStore; engine: SoundEngine }): SettingsDialog {
-  const { root, settings, engine } = options;
+export function mountSettingsDialog(options: {
+  root: HTMLElement;
+  settings: SettingsStore;
+  engine: SoundEngine;
+  onExportDiagnostics?: () => void;
+}): SettingsDialog {
+  const { root, settings, engine, onExportDiagnostics } = options;
   root.className = "settings-overlay";
   root.hidden = true;
   root.innerHTML = `
@@ -38,6 +43,9 @@ export function mountSettingsDialog(options: { root: HTMLElement; settings: Sett
       <div class="settings-row">
         <button id="settingsEffectsBtn" type="button" aria-pressed="true">Visual effects: on</button>
       </div>
+      <div class="settings-row">
+        <button id="settingsExportDiagnosticsBtn" type="button">Export diagnostics</button>
+      </div>
       <div class="stack">
         <button id="settingsCloseBtn" type="button" class="primary">Close</button>
       </div>
@@ -57,6 +65,7 @@ export function mountSettingsDialog(options: { root: HTMLElement; settings: Sett
   const musicValueLabel = query<HTMLOutputElement>("settingsMusicVolumeValue");
   const musicBtn = query<HTMLButtonElement>("settingsMusicBtn");
   const effectsBtn = query<HTMLButtonElement>("settingsEffectsBtn");
+  const exportDiagnosticsBtn = query<HTMLButtonElement>("settingsExportDiagnosticsBtn");
   const closeBtn = query<HTMLButtonElement>("settingsCloseBtn");
   let opener: HTMLElement | null = null;
   let release: (() => void) | null = null;
@@ -108,6 +117,7 @@ export function mountSettingsDialog(options: { root: HTMLElement; settings: Sett
   musicSlider.addEventListener("input", () => settings.set({ musicVolume: Number(musicSlider.value) / 100 }));
   musicBtn.addEventListener("click", () => settings.set({ musicEnabled: !settings.get().musicEnabled }));
   effectsBtn.addEventListener("click", () => settings.set({ effects: !settings.get().effects }));
+  exportDiagnosticsBtn.addEventListener("click", () => onExportDiagnostics?.());
   closeBtn.addEventListener("click", close);
   root.addEventListener("pointerdown", (event) => {
     if (event.target === root) {

@@ -3,6 +3,7 @@ import type { WireSnapshot } from "@tower-defense/transport/wire-types";
 import { cuesForSnapshotChange } from "./audio/index";
 import { renderSnapshot, syncCursorToTowerSpot, updateBattlefield } from "./board";
 import { MANUAL_TRANSITION_MS, MAX_FX_EVENT_BACKLOG } from "./constants";
+import { diagnostics } from "./diagnostics";
 import { renderEndOverlay } from "./end-overlay";
 import { addFeedback } from "./feedback";
 import { syncGuideOverlay } from "./guide";
@@ -45,6 +46,7 @@ export function applySnapshot(snapshot: MatchSnapshot, newEvents: MatchEvent[]):
 export function applySnapshotInner(snapshot: MatchSnapshot, newEvents: MatchEvent[]): void {
   const previous = store.current;
   store.current = snapshot;
+  diagnostics.observeSnapshot(previous, snapshot);
   // Real ticks between snapshots set how long creatures glide; anything else (new wave, rewind) snaps quickly.
   const ticksElapsed = previous && previous.wave === snapshot.wave && previous.phase === "wave" && snapshot.phase === "wave"
     ? snapshot.waveTick - previous.waveTick
