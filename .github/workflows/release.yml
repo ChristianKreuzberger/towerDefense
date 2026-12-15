@@ -37,6 +37,22 @@ jobs:
           npm run typecheck
           npm run lint
           npm test
+          npm run test:coverage
+          npm run test:perf
+          npm run baseline:balance:diff:ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # Still needed on a cache hit: it installs the OS libraries (fast when the browser is cached).
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser smoke tests
+        run: npm run test:e2e
 
       - name: Package release bundle
         run: npm run package:offline -- --name "tower-defense-${{ github.ref_name }}" --out-dir .

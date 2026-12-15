@@ -37,10 +37,12 @@
 
 ## CI quality gates
 
-- Typecheck passes
-- Lint passes
-- Unit tests pass
-- Coverage threshold for core simulation modules
+- Typecheck passes (`npm run typecheck`)
+- Lint passes (`npm run lint`)
+- Static in-browser client build passes (`VITE_IN_BROWSER_SERVER=true npx vite build` in `apps/client`)
+- Unit tests pass (`npm test`)
+- Coverage threshold for core simulation modules (`npm run test:coverage`: `packages/simulation/dist/*.js` excluding `*.test.js`, `test-helpers.js`, and `*.cli.js`; minimum 90% lines, 85% branches, 95% functions)
+- Release workflow (`.github/workflows/release.yml`) also runs `npm run test:perf`, `npm run baseline:balance:diff:ci`, and `npm run test:e2e` before packaging
 
 ## Non-functional checks
 

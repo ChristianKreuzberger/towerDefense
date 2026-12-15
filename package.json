@@ -13,6 +13,7 @@
     "typecheck": "npm run -ws --if-present typecheck",
     "lint": "eslint .",
     "test": "npm run -ws --if-present test",
+    "test:coverage": "npm --workspace @tower-defense/simulation run test:coverage",
     "test:perf": "npm --workspace @tower-defense/simulation run test:perf",
     "test:e2e": "playwright test",
     "clean": "npm run -ws --if-present clean",
