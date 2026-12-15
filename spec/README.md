@@ -28,6 +28,8 @@ This folder contains planning documents for a multiplayer browser tower-defense 
    - answers: menu and match flow, HUD, playback, visuals, audio, guidance overlay, debug, endgame UX
 12. 12-playtest.md
    - answers: the 20-minute playtest script, roles, feedback form and findings template (Phase 3 exit)
+13. 13-release-qa-checklist.md
+   - answers: repeatable manual release QA checklist, run record, sign-off and known-issues log (Phase 4 release prep)
 
 ## Scope
 
