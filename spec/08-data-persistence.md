@@ -37,4 +37,6 @@
 
 - Store minimal personal data
 - Hash auth secrets if account auth is added
-- Keep server logs free from sensitive payloads
+- Keep server logs and client diagnostic exports free from sensitive payloads (no tokens, credentials, cookies, or user-entered secrets)
+- Client diagnostics stay in a bounded in-memory ring buffer (not persisted to `localStorage`) and are exported only as a local JSON file download on explicit user action; never transmitted over the network
+- Server logs write structured JSON lines to stdout at `LOG_LEVEL` (default `info`) and optionally append to a local file when `LOG_FILE` is configured

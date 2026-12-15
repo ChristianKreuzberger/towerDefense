@@ -125,7 +125,7 @@ function findOpenPort(startPort: number, endPort: number): Promise<number> {
 			probeServer.once("error", (error: NodeJS.ErrnoException) => {
 				probeServer.close();
 				if (error.code === "EADDRINUSE") {
-					console.warn(`[${PROJECT_NAME}] port ${port} in use, trying ${port + 1}`);
+					logger.warn({ event: "port-in-use", project: PROJECT_NAME, port, nextPort: port + 1 }, "port in use, trying next port");
 					resolve(probe(port + 1));
 					return;
 				}
