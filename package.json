@@ -26,7 +26,9 @@
     "baseline:balance:diff:stdout": "npm --workspace @tower-defense/simulation run report:baseline:diff:stdout",
     "baseline:balance:diff:ci": "npm --workspace @tower-defense/simulation run report:baseline:diff:ci",
     "baseline:balance:verify:ci": "npm run build && npm run baseline:balance:diff:ci",
-    "baseline:balance:refresh:guard": "./scripts/baseline-balance-refresh-guard.sh"
+    "baseline:balance:refresh:guard": "./scripts/baseline-balance-refresh-guard.sh",
+    "package:offline": "node scripts/package-offline.mjs",
+    "verify:offline-package": "node scripts/verify-offline-package.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
